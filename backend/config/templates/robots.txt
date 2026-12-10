@@ -1,0 +1,5 @@
+# /api/ stays crawlable: search engines need it to render the pages.
+User-agent: *
+Disallow: /admin/
+
+Sitemap: {{ base }}/sitemap.xml

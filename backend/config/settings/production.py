@@ -1,5 +1,7 @@
 import os
 
+from config.static import immutable_file_test
+
 from .base import *
 
 DEBUG = False
@@ -23,6 +25,13 @@ CSRF_TRUSTED_ORIGINS = [
 ]
 
 STATIC_ROOT = BASE_DIR / "staticfiles"
+
+# The Docker build puts the Vite output here. index.html is kept apart so it is
+# only ever served rendered.
+FRONTEND_INDEX = BASE_DIR / "frontend_templates" / "index.html"
+WHITENOISE_ROOT = BASE_DIR / "frontend_dist"
+WHITENOISE_MAX_AGE = 60 * 60 * 24
+WHITENOISE_IMMUTABLE_FILE_TEST = immutable_file_test
 
 # Hashed filenames let WhiteNoise serve static files as immutable.
 STORAGES = {

@@ -36,7 +36,7 @@ ROOT_URLCONF = "config.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [],
+        "DIRS": [BASE_DIR / "config" / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -62,6 +62,13 @@ TIME_ZONE = "UTC"
 USE_TZ = True
 
 STATIC_URL = "/static/"
+
+# The React app's index.html, rendered as a Django template by config.pages.
+FRONTEND_INDEX = BASE_DIR.parent / "frontend" / "index.html"
+# Public origin for canonical URLs; defaults to https:// plus the request's host.
+SITE_URL = os.environ.get("SITE_URL", "")
+PLAUSIBLE_DOMAIN = os.environ.get("PLAUSIBLE_DOMAIN", "")
+PLAUSIBLE_URL = os.environ.get("PLAUSIBLE_URL", "")
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
