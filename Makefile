@@ -1,4 +1,4 @@
-.PHONY: dev backend frontend prod prod-down prod-ticker install migrate makemigrations shell createsuperuser lint format test ticker prod-werewolf werewolf-game werewolf-day
+.PHONY: dev backend frontend prod prod-down prod-ticker install migrate makemigrations shell createsuperuser lint format test ticker werewolf-game werewolf-day
 
 # ─── Dev Servers ─────────────────────────────────────────────────────────────
 
@@ -18,9 +18,6 @@ prod:
 
 prod-ticker:
 	docker compose --profile ticker up --build -d
-
-prod-werewolf:
-	docker compose --profile werewolf up --build -d
 
 prod-down:
 	docker compose down
