@@ -105,6 +105,15 @@ WEREWOLF_LLM_MODEL = os.environ.get("WEREWOLF_LLM_MODEL", "anthropic/claude-haik
 WEREWOLF_RUN_HOUR = int(os.environ.get("WEREWOLF_RUN_HOUR", "0"))
 TICK_INTERVAL_MINUTES = int(os.environ.get("TICK_INTERVAL_MINUTES", "15"))
 PLAN_HOUR = int(os.environ.get("PLAN_HOUR", "6"))
+# The ticker service (run_scheduler). Both modes are off unless switched on.
+TOWN_TICKER_ENABLED = os.environ.get("TOWN_TICKER_ENABLED", "false").lower() == "true"
+WEREWOLF_TICKER_ENABLED = (
+    os.environ.get("WEREWOLF_TICKER_ENABLED", "false").lower() == "true"
+)
+TICKER_POLL_INTERVAL_MINUTES = int(os.environ.get("TICKER_POLL_INTERVAL_MINUTES", "5"))
+WEREWOLF_POLL_INTERVAL_MINUTES = int(
+    os.environ.get("WEREWOLF_POLL_INTERVAL_MINUTES", "15")
+)
 API_HIDE_FUTURE_TICKS = (
     os.environ.get("API_HIDE_FUTURE_TICKS", "false").lower() == "true"
 )

@@ -115,11 +115,13 @@ make prod-down
 | `PLAN_HOUR` | No | In-game hour for daily plans. Default `6` |
 | `API_HIDE_FUTURE_TICKS` | No | `true` hides ticks whose in-game time is in the future. Default `false` |
 | `LOG_LEVEL` | No | Default `INFO` |
-| `COMPOSE_PROFILES` | No | Optional services to run: `ticker` (town auto-ticker), `werewolf` (daily werewolf runner), or `ticker,werewolf` |
-| `TICKER_POLL_INTERVAL_MINUTES` | No | How often the ticker service checks for a due tick. Default `5` |
+| `COMPOSE_PROFILES` | No | Set to `ticker` to run the ticker service |
+| `TOWN_TICKER_ENABLED` | No | `true` makes the ticker generate town ticks. Default `false` |
+| `WEREWOLF_TICKER_ENABLED` | No | `true` makes the ticker play werewolf days. Default `false` |
+| `TICKER_POLL_INTERVAL_MINUTES` | No | How often the ticker checks for a due town tick. Default `5` |
 | `WEREWOLF_LLM_MODEL` | No | Werewolf game model. Default `anthropic/claude-haiku-5.5` |
-| `WEREWOLF_RUN_HOUR` | No | Hour (UTC) after which the werewolf runner plays each day. Default `0` (midnight) |
-| `WEREWOLF_POLL_INTERVAL_MINUTES` | No | How often the werewolf runner checks whether a day is due. Default `15` |
+| `WEREWOLF_RUN_HOUR` | No | Hour (UTC) after which the ticker plays each werewolf day. Default `0` (midnight) |
+| `WEREWOLF_POLL_INTERVAL_MINUTES` | No | How often the ticker checks whether a werewolf day is due. Default `15` |
 | `PLAUSIBLE_DOMAIN`, `PLAUSIBLE_URL` | No | If both are set, the Plausible script `${PLAUSIBLE_URL}/js/script.js` is added for `PLAUSIBLE_DOMAIN` |
 | `SITE_URL` | No | Public origin (e.g. `https://yourdomain.com`) used for canonical, Open Graph, `robots.txt` and `sitemap.xml` URLs. Defaults to `https://` plus the request's host |
 | `PORT` | No | Port the web server listens on inside the container. Default `8000` |
@@ -133,6 +135,10 @@ The heavy responses (werewolf beats, tick detail) are also cached server-side in
 ### SEO
 
 Django renders `index.html`, `robots.txt` and `sitemap.xml` as templates, so each route gets its own title, description, canonical URL and Open Graph tags without the hostname living in the repo. Unknown paths get `noindex`. Page titles live in two places: `backend/config/pages.py` (for crawlers and link previews) and each page's `usePageTitle` call (for in-app navigation). Keep them in sync. Once deployed, submit `/sitemap.xml` in Google Search Console.
+
+### Ticker
+
+One `ticker` service drives both the town and werewolf. Each mode runs in its own thread on its own schedule, so a long werewolf day doesn't delay town ticks. With both modes off, the service just idles.
 
 ### HTTPS
 
@@ -150,7 +156,7 @@ A separate game in which the AI characters play Werewolf, watchable at `/werewol
 2. Create a game in the admin (Werewolf → Games → Add) or with `make werewolf-game ARGS="--seed 7"`. New games start **unpublished**, so they are hidden from the site and skipped by the scheduler.
 3. Optionally play a day by hand to check it: `make werewolf-day ARGS="--game <id>"`. Add `--scripted` to use canned actions with no LLM calls.
 4. Tick **Published** on the game in the admin, or pass `--publish` when creating it.
-5. To play one day per day automatically, enable the `werewolf` Compose profile. Each day after `WEREWOLF_RUN_HOUR` (UTC), it plays one night and day of **every** published active game, one after another, so several games can run side by side.
+5. To play one day per day automatically, run the ticker service (`COMPOSE_PROFILES=ticker`) with `WEREWOLF_TICKER_ENABLED=true`. Each day after `WEREWOLF_RUN_HOUR` (UTC), it plays one night and day of **every** published active game, one after another, so several games can run side by side.
 
 To start another game once one has finished, create and publish a new one, e.g. in production: `docker compose exec backend uv run python manage.py create_werewolf_game --publish`. The site shows a tab for each published game and opens on the newest.
 
