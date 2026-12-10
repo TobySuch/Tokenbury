@@ -13,6 +13,7 @@ RUN uv sync --frozen --no-dev
 
 COPY backend/ .
 COPY --from=frontend-builder /app/dist /app/frontend_dist
+RUN mkdir frontend_templates && mv frontend_dist/index.html frontend_templates/
 
 RUN chmod +x entrypoint.sh ticker_entrypoint.sh werewolf_entrypoint.sh
 
